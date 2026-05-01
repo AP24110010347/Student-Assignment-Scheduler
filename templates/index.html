@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment Scheduler | Greedy vs DP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <div>
+          <h1>Assignment Scheduler</h1>
+          <p class="subtitle">Greedy &amp; Dynamic Programming Comparison</p>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="scheduler">Scheduler</button>
+        <button class="tab" data-tab="compare">Benchmark</button>
+        <button class="tab" data-tab="about">Algorithm Details</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== SCHEDULER TAB ===================== -->
+  <main id="tab-scheduler" class="tab-content active">
+    <div class="panel-grid">
+
+      <!-- Input Panel -->
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <span class="panel-icon">📋</span>
+          <h2>Add Assignments</h2>
+        </div>
+
+        <div class="form-group">
+          <label>Assignment Name</label>
+          <input type="text" id="aName" placeholder="e.g. Math Homework" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Deadline (days)</label>
+            <input type="number" id="aDeadline" min="1" max="30" placeholder="5" />
+          </div>
+          <div class="form-group">
+            <label>Duration (days)</label>
+            <input type="number" id="aDuration" min="1" max="10" placeholder="2" />
+          </div>
+          <div class="form-group">
+            <label>Marks</label>
+            <input type="number" id="aMarks" min="1" max="100" placeholder="20" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addAssignment()">+ Add Assignment</button>
+          <button class="btn btn-ghost" onclick="loadSample()">Load Sample</button>
+          <button class="btn btn-danger" onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div class="assignment-list" id="assignmentList">
+          <div class="empty-state">No assignments yet. Add some above!</div>
+        </div>
+
+        <button class="btn btn-run" onclick="runSchedule()" id="runBtn" disabled>
+          ▶ Run Scheduling Algorithms
+        </button>
+      </section>
+
+      <!-- Results Panel -->
+      <section class="panel results-panel" id="resultsPanel" style="display:none">
+        <div class="panel-header">
+          <span class="panel-icon">📊</span>
+          <h2>Scheduling Results</h2>
+        </div>
+
+        <div class="algo-tabs">
+          <button class="algo-tab active" data-algo="greedy">⚡ Greedy</button>
+          <button class="algo-tab" data-algo="dp">🧠 Dynamic Programming</button>
+          <button class="algo-tab" data-algo="diff">🔍 Comparison</button>
+        </div>
+
+        <div id="algo-greedy" class="algo-content active"></div>
+        <div id="algo-dp" class="algo-content"></div>
+        <div id="algo-diff" class="algo-content"></div>
+      </section>
+
+    </div>
+
+    <!-- Timeline -->
+    <section class="panel timeline-panel" id="timelinePanel" style="display:none">
+      <div class="panel-header">
+        <span class="panel-icon">🗓️</span>
+        <h2>Timeline Visualisation</h2>
+      </div>
+      <div class="timeline-legends">
+        <span class="legend greedy-color">■ Greedy</span>
+        <span class="legend dp-color">■ DP</span>
+        <span class="legend both-color">■ Both</span>
+      </div>
+      <div class="timeline-wrap" id="timelineWrap"></div>
+    </section>
+  </main>
+
+  <!-- ===================== BENCHMARK TAB ===================== -->
+  <main id="tab-compare" class="tab-content">
+    <section class="panel benchmark-panel">
+      <div class="panel-header">
+        <span class="panel-icon">⚡</span>
+        <h2>Performance Benchmark</h2>
+      </div>
+      <p class="bench-desc">Randomly generates assignment sets of various sizes and compares execution time and marks achieved.</p>
+      <button class="btn btn-primary" onclick="runBenchmark()">▶ Run Benchmark</button>
+      <div id="benchLoader" class="loader" style="display:none">Running benchmark…</div>
+      <div class="chart-grid" id="chartGrid" style="display:none">
+        <div class="chart-box"><canvas id="chartTime"></canvas></div>
+        <div class="chart-box"><canvas id="chartMarks"></canvas></div>
+      </div>
+      <div class="bench-table-wrap" id="benchTable"></div>
+    </section>
+  </main>
+
+  <!-- ===================== ABOUT TAB ===================== -->
+  <main id="tab-about" class="tab-content">
+    <div class="about-grid">
+      <section class="panel about-card greedy-card">
+        <div class="about-badge">O(n log n)</div>
+        <h2>⚡ Greedy Algorithm</h2>
+        <h3>Earliest Deadline First</h3>
+        <p>The greedy approach sorts all assignments by their deadline in ascending order and processes them sequentially. For each assignment, it checks whether the task can be completed before its deadline given the current time pointer. If yes, the assignment is scheduled and time advances; otherwise it is skipped.</p>
+        <div class="algo-props">
+          <div class="prop"><span>Strategy</span><strong>Earliest Deadline First</strong></div>
+          <div class="prop"><span>Time Complexity</span><strong>O(n log n)</strong></div>
+          <div class="prop"><span>Space Complexity</span><strong>O(n)</strong></div>
+          <div class="prop"><span>Optimality</span><strong>Locally optimal</strong></div>
+          <div class="prop"><span>Speed</span><strong>Very fast</strong></div>
+        </div>
+        <div class="pseudo">
+          <pre>
+GREEDY(assignments):
+  Sort by deadline ↑
+  current_time ← 0
+  FOR each assignment a:
+    IF current_time + a.duration ≤ a.deadline:
+      schedule(a)
+      current_time += a.duration
+    ELSE:
+      miss(a)
+          </pre>
+        </div>
+      </section>
+
+      <section class="panel about-card dp-card">
+        <div class="about-badge">O(n × T)</div>
+        <h2>🧠 Dynamic Programming</h2>
+        <h3>0/1 Knapsack Variant</h3>
+        <p>The DP approach treats the problem as a variant of the 0/1 Knapsack problem where the knapsack capacity is the time horizon (maximum deadline). It builds a 2D table dp[i][t] representing the maximum marks achievable using the first i assignments within t time units, considering deadline constraints.</p>
+        <div class="algo-props">
+          <div class="prop"><span>Strategy</span><strong>0/1 Knapsack</strong></div>
+          <div class="prop"><span>Time Complexity</span><strong>O(n × T)</strong></div>
+          <div class="prop"><span>Space Complexity</span><strong>O(n × T)</strong></div>
+          <div class="prop"><span>Optimality</span><strong>Globally optimal</strong></div>
+          <div class="prop"><span>Speed</span><strong>Slower for large T</strong></div>
+        </div>
+        <div class="pseudo">
+          <pre>
+DP(assignments):
+  T ← max deadline
+  dp[0..n][0..T] ← 0
+  FOR i = 1 to n:
+    FOR t = 0 to T:
+      dp[i][t] ← dp[i-1][t]  // skip
+      IF t ≥ dur AND t ≤ deadline:
+        dp[i][t] ← max(dp[i][t],
+          dp[i-1][t-dur] + marks)
+  BACKTRACK to find selection
+          </pre>
+        </div>
+      </section>
+
+      <section class="panel comparison-table-card">
+        <h2>📊 Head-to-Head Comparison</h2>
+        <table class="comp-table">
+          <thead>
+            <tr><th>Criterion</th><th>⚡ Greedy</th><th>🧠 DP</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Time Complexity</td><td>O(n log n)</td><td>O(n × T)</td></tr>
+            <tr><td>Space Complexity</td><td>O(n)</td><td>O(n × T)</td></tr>
+            <tr><td>Optimality</td><td>Not guaranteed</td><td>Always optimal</td></tr>
+            <tr><td>Speed (small n)</td><td>Faster</td><td>Comparable</td></tr>
+            <tr><td>Speed (large n)</td><td>Much faster</td><td>Slower</td></tr>
+            <tr><td>Implementation</td><td>Simple</td><td>Moderate</td></tr>
+            <tr><td>Best used when</td><td>Quick decisions needed</td><td>Maximum marks needed</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
